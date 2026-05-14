@@ -1,0 +1,56 @@
+config:
+  aws:region: ap-northeast-1
+  aws:profile: prod
+
+  # Environment
+  iac:environment: prod
+  iac:owner: platform-team
+  iac:project: my-project
+
+  # Network
+  iac:vpcCidr: 10.2.0.0/16
+  iac:availabilityZones:
+    - ap-northeast-1a
+    - ap-northeast-1c
+    - ap-northeast-1d
+  iac:enableNatGateway: true
+  iac:enableVpcFlowLogs: true
+  iac:enableVpcEndpoints: true
+
+  # Database
+  iac:rdsInstanceClass: db.r6g.large
+  iac:rdsEngine: aurora-postgresql
+  iac:rdsEngineVersion: "16.4"
+  iac:rdsAllocatedStorage: 500
+  iac:rdsMultiAz: true
+  iac:rdsBackupRetentionDays: 35
+  iac:rdsDeletionProtection: true
+  iac:elasticacheNodeType: cache.r6g.large
+  iac:elasticacheNumNodes: 3
+
+  # Compute
+  iac:ecsInstanceType: t4g.medium
+  iac:ecsMinCapacity: 3
+  iac:ecsMaxCapacity: 20
+  iac:ecsDesiredCapacity: 3
+  iac:eksInstanceType: t3.large
+  iac:eksMinSize: 3
+  iac:eksMaxSize: 10
+  iac:eksDesiredSize: 3
+
+  # Lambda
+  iac:lambdaMemorySize: 512
+  iac:lambdaReservedConcurrency: 200
+  iac:lambdaTimeout: 120
+
+  # Storage
+  iac:s3BucketNamePrefix: myproject-prod
+  iac:enableCloudFront: true
+
+  # Monitoring
+  iac:alarmEmail: prod-alerts@example.com
+  iac:logRetentionDays: 90
+
+  # Domain
+  iac:domainName: myproject.com
+  iac:hostedZoneId: ZXXXXXXXXXXXXX

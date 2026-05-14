@@ -1,0 +1,9 @@
+# Default owner for infrastructure code
+* @platform-team
+
+# Production stack requires additional approval
+Pulumi.prod.yaml @platform-team @senior-devops
+
+# Security-sensitive modules
+src/modules/iam.ts @platform-team @security-team
+src/modules/vpc.ts @platform-team

@@ -1,0 +1,56 @@
+version: 0.2
+
+env:
+  parameter-store:
+    PULUMI_ACCESS_TOKEN: /pulumi/access-token
+    PULUMI_CONFIG_PASSPHRASE: /pulumi/config-passphrase
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - echo "=== 安装依赖 ==="
+      - pip install -r requirements.txt --quiet
+      - curl -fsSL https://get.pulumi.com | sh
+      - export PATH=$HOME/.pulumi/bin:$PATH
+      - pulumi version
+
+  pre_build:
+    commands:
+      - echo "=== 预构建阶段 ==="
+      - python3 -m ruff check src/ --quiet
+      - echo "代码风格检查通过"
+      - pip install checkov --quiet
+      - AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+
+  build:
+    commands:
+      - echo "=== Plan 阶段 ==="
+      - echo "正在运行 Pulumi preview（环境: $ENVIRONMENT）"
+      - pulumi preview --stack $ENVIRONMENT --diff 2>&1 | tee pulumi-plan.txt
+      - echo "正在运行 Checkov 安全扫描..."
+      - checkov --directory . --framework pulumi --quiet --soft-fail 2>&1 | tee checkov-report.txt
+      - echo "安全扫描完成"
+
+  post_build:
+    commands:
+      - echo "=== 后处理阶段 ==="
+      - echo "流水线执行 ID: $PIPELINE_EXECUTION_ID"
+      - |
+        echo "正在保存 Plan 结果供审批审查..."
+        aws s3 cp pulumi-plan.txt s3://$ARTIFACT_BUCKET/plans/$PIPELINE_EXECUTION_ID-plan.txt
+        aws s3 cp checkov-report.txt s3://$ARTIFACT_BUCKET/scans/$PIPELINE_EXECUTION_ID-scan.txt
+
+reports:
+  CheckovReport:
+    files:
+      - checkov-report.txt
+    base-directory: .
+    discard-paths: yes
+
+artifacts:
+  files:
+    - pulumi-plan.txt
+    - checkov-report.txt
+  discard-paths: yes

@@ -1,0 +1,18 @@
+---
+# Checkov configuration for Pulumi IaC security scanning
+framework:
+  - pulumi
+  - all
+
+skip-check:
+  # Skip CKV_AWS_117 - Lambda in VPC (handled at app level)
+  - CKV_AWS_117
+  # Skip CKV_AWS_338 - S3 bucket access logging (optional)
+  - CKV_AWS_338
+
+quiet: true
+compact: true
+output_format: cli
+soft_fail: true
+download_external_modules: true
+summary_position: "bottom"

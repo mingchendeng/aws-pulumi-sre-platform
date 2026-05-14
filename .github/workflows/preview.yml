@@ -1,0 +1,63 @@
+name: Pulumi Preview
+
+on:
+  pull_request:
+    branches: [main, dev, staging]
+    paths:
+      - "src/**"
+      - "Pulumi*.yaml"
+      - "package.json"
+
+env:
+  PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+  AWS_REGION: ap-northeast-1
+
+jobs:
+  preview:
+    name: Pulumi Preview
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        stack: [dev, staging, prod]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript compile check
+        run: npm run build
+
+      - name: Lint check
+        run: npm run lint
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ secrets[format('AWS_ROLE_TO_ASSUME_{0}', matrix.stack)] }}
+          role-duration-seconds: 3600
+
+      - name: Install Pulumi
+        uses: pulumi/actions@v5
+
+      - name: Pulumi Preview (${{ matrix.stack }})
+        run: pulumi preview --stack ${{ matrix.stack }} --diff
+        env:
+          PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
+
+      - name: Checkov Security Scan
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          framework: pulumi
+          directory: .
+          output_format: cli
+          soft_fail: true

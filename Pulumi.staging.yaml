@@ -1,0 +1,56 @@
+config:
+  aws:region: ap-northeast-1
+  aws:profile: staging
+
+  # Environment
+  iac:environment: staging
+  iac:owner: platform-team
+  iac:project: my-project
+
+  # Network
+  iac:vpcCidr: 10.1.0.0/18
+  iac:availabilityZones:
+    - ap-northeast-1a
+    - ap-northeast-1c
+    - ap-northeast-1d
+  iac:enableNatGateway: true
+  iac:enableVpcFlowLogs: true
+  iac:enableVpcEndpoints: true
+
+  # Database
+  iac:rdsInstanceClass: db.t4g.large
+  iac:rdsEngine: aurora-postgresql
+  iac:rdsEngineVersion: "16.4"
+  iac:rdsAllocatedStorage: 200
+  iac:rdsMultiAz: true
+  iac:rdsBackupRetentionDays: 14
+  iac:rdsDeletionProtection: true
+  iac:elasticacheNodeType: cache.t4g.small
+  iac:elasticacheNumNodes: 2
+
+  # Compute
+  iac:ecsInstanceType: t4g.small
+  iac:ecsMinCapacity: 2
+  iac:ecsMaxCapacity: 8
+  iac:ecsDesiredCapacity: 2
+  iac:eksInstanceType: t3.medium
+  iac:eksMinSize: 2
+  iac:eksMaxSize: 5
+  iac:eksDesiredSize: 2
+
+  # Lambda
+  iac:lambdaMemorySize: 256
+  iac:lambdaReservedConcurrency: 50
+  iac:lambdaTimeout: 60
+
+  # Storage
+  iac:s3BucketNamePrefix: myproject-staging
+  iac:enableCloudFront: true
+
+  # Monitoring
+  iac:alarmEmail: staging-alerts@example.com
+  iac:logRetentionDays: 30
+
+  # Domain
+  iac:domainName: staging.myproject.com
+  iac:hostedZoneId: ""

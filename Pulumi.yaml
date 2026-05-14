@@ -1,0 +1,9 @@
+name: aws-iac-framework
+description: 生产级 AWS 基础设施即代码框架 - Pulumi Python
+runtime: python
+main: src/
+config:
+  aws:region:
+    default: ap-northeast-1
+  aws:profile:
+    default: default
